@@ -874,6 +874,476 @@ class test_Yukawa(unittest.TestCase):
         self.assertEqual(y2.coeff["1", "1"]["kappa"], 0.5)
 
 
+class test_Colloid(unittest.TestCase):
+    """Unit tests for relentless.model.potential.Colloid"""
+
+    solvent_solvent = (
+        (
+            dict(A=144.0, a_1=0.0, a_2=0.0, sigma=1.0),
+            (
+                (1.0, 0.0, -24.0, 0.0, numpy.nan, numpy.nan, 24.0),
+                (
+                    2.0 ** (1.0 / 6.0),
+                    -1.0,
+                    0.0,
+                    -0.006944444444444444,
+                    numpy.nan,
+                    numpy.nan,
+                    0.0,
+                ),
+                (
+                    1.5,
+                    -0.3203365942785747,
+                    1.1580288310461556,
+                    -0.0022245596824901019,
+                    numpy.nan,
+                    numpy.nan,
+                    -1.7370432465692335,
+                ),
+                (
+                    3.0,
+                    -0.005479441744238777,
+                    0.010943830077092283,
+                    -0.00003805167877943595,
+                    numpy.nan,
+                    numpy.nan,
+                    -0.03283149023127685,
+                ),
+            ),
+        ),
+        (
+            dict(A=100.0, a_1=0.0, a_2=0.0, sigma=1.5),
+            (
+                (
+                    1.5,
+                    0.0,
+                    -11.11111111111111,
+                    0.0,
+                    numpy.nan,
+                    numpy.nan,
+                    11.11111111111111,
+                ),
+                (
+                    2.0,
+                    -0.406394898891449,
+                    0.9552150964736938,
+                    -0.00406394898891449,
+                    numpy.nan,
+                    numpy.nan,
+                    -1.273620128631592,
+                ),
+                (
+                    4.0,
+                    -0.007703280061832629,
+                    0.01152269724116195,
+                    -0.00007703280061832629,
+                    numpy.nan,
+                    numpy.nan,
+                    -0.030727192643098533,
+                ),
+            ),
+        ),
+    )
+    # the radius of the solvent is zero, so du/da_2 is undefined here
+    colloid_solvent = (
+        (
+            dict(A=144.0, a_1=5.0, a_2=0.0, sigma=1.0),
+            (
+                (
+                    5.5,
+                    217.49659078678128,
+                    -4289.5311877375798,
+                    1.51039299157487,
+                    4293.8190793115228,
+                    numpy.nan,
+                    2123.326135999075,
+                ),
+                (
+                    6.0,
+                    -2.5719258700326557,
+                    5.852060423691716,
+                    -0.01786059631967122,
+                    -5.999316986698852,
+                    numpy.nan,
+                    -5.115777608656035,
+                ),
+                (
+                    7.0,
+                    -0.28864500651777615,
+                    0.5030653580038285,
+                    -0.002004479211929001,
+                    -0.531952711695585,
+                    numpy.nan,
+                    -0.8616939475488743,
+                ),
+                (
+                    9.0,
+                    -0.022775950658064885,
+                    0.0219610746719893,
+                    -0.00015816632401433948,
+                    -0.025865584741098934,
+                    numpy.nan,
+                    -0.06832174834240903,
+                ),
+            ),
+        ),
+        (
+            dict(A=100.0, a_1=2.0, a_2=0.0, sigma=1.5),
+            (
+                (
+                    3.0,
+                    4.09893216,
+                    -66.369915648,
+                    0.0409893216,
+                    66.709678752,
+                    numpy.nan,
+                    43.79359296,
+                ),
+                (
+                    4.0,
+                    -0.3350547507957176,
+                    0.6357828776041667,
+                    -0.003350547507957176,
+                    -0.8054860432942708,
+                    numpy.nan,
+                    -0.6214396158854167,
+                ),
+                (
+                    6.0,
+                    -0.0182969151501311,
+                    0.020565352224366507,
+                    -0.000182969151501311,
+                    -0.034291579122509575,
+                    numpy.nan,
+                    -0.036539303400786594,
+                ),
+            ),
+        ),
+    )
+    colloid_colloid = (
+        (
+            dict(A=40.0, a_1=5.0, a_2=5.0, sigma=1.0),
+            (
+                (
+                    10.5,
+                    -19.707271406495278 + 9.355706736444896,
+                    -77.6888084906437,
+                    -0.25878911675125954,
+                    75.95982487330895,
+                    75.95982487330895,
+                    56.13424041866938,
+                ),
+                (
+                    11.0,
+                    -6.952716090499538 + 0.0674362737661894,
+                    10.874942482441514,
+                    -0.1721319954183337,
+                    -12.002898494945379,
+                    -12.002898494945379,
+                    0.4046176425971364,
+                ),
+                (
+                    12.0,
+                    -1.9864146195207942 + 0.00045056523460382724,
+                    1.9911351413483565,
+                    -0.04964910135715476,
+                    -2.38963250875879,
+                    -2.38963250875879,
+                    0.0027033914076229635,
+                ),
+                (
+                    15.0,
+                    -0.22957038213402143 + 4.745379530627106e-7,
+                    0.12641902139249203,
+                    -0.005739247689901709,
+                    -0.18962881681150988,
+                    -0.18962881681150988,
+                    2.847227718376264e-6,
+                ),
+            ),
+        ),
+        (
+            dict(A=100.0, a_1=3.0, a_2=2.0, sigma=1.5),
+            (
+                (
+                    6.0,
+                    -4.6052240845865105 + 0.7834944481845508,
+                    3.5958738437476654,
+                    -0.0382172963640196,
+                    -4.745552542745822,
+                    -6.019776061677916,
+                    3.1339777927382033,
+                ),
+                (
+                    7.0,
+                    -0.9475469906675782 + 0.004509543379147847,
+                    1.198150618277766,
+                    -0.009430374472884303,
+                    -1.5443344755719105,
+                    -1.890554080751759,
+                    0.01803817351659139,
+                ),
+                (
+                    10.0,
+                    -0.0596730768973621 + 3.1908131229621434e-6,
+                    0.04178634748843868,
+                    -0.0005966988608423914,
+                    -0.07312900773456381,
+                    -0.09924779827971656,
+                    0.00001276325249184857,
+                ),
+            ),
+        ),
+    )
+    # the colloid-colloid repulsion is a sum of large terms of opposite sign,
+    # so it loses precision when it is small relative to the attraction
+    rtol = 1e-7
+    atol = 1e-12
+
+    def _references(self):
+        """Iterate over parameters and reference values as arrays."""
+        for refs in (self.solvent_solvent, self.colloid_solvent, self.colloid_colloid):
+            for coeff, values in refs:
+                yield coeff, numpy.array(values).T
+
+    @staticmethod
+    def _swap_radii(coeff):
+        swapped = dict(coeff)
+        swapped["a_1"] = coeff["a_2"]
+        swapped["a_2"] = coeff["a_1"]
+        return swapped
+
+    def test_init(self):
+        """Test creation from data"""
+        c = relentless.model.potential.Colloid(types=("1",))
+        coeff = relentless.model.potential.PairParameters(
+            types=("1",), params=("A", "a_1", "a_2", "sigma", "rmin", "rmax", "shift")
+        )
+        for pair in coeff:
+            coeff[pair]["rmin"] = False
+            coeff[pair]["rmax"] = False
+            coeff[pair]["shift"] = False
+        self.assertCountEqual(c.coeff.types, coeff.types)
+        self.assertCountEqual(c.coeff.params, coeff.params)
+
+    def test_energy(self):
+        """Test _energy method"""
+        c = relentless.model.potential.Colloid(types=("1",))
+
+        for coeff, (r, u_actual, _, _, _, _, _) in self._references():
+            # test array r
+            u = c._energy(r=r, **coeff)
+            numpy.testing.assert_allclose(
+                u, u_actual, rtol=self.rtol, atol=self.atol, err_msg=str(coeff)
+            )
+
+            # test scalar r
+            u = c._energy(r=r[-1], **coeff)
+            self.assertIsInstance(u, float)
+            self.assertAlmostEqual(u, u_actual[-1], delta=self.rtol * abs(u_actual[-1]))
+
+            # test swapping the radii
+            u = c._energy(r=r, **self._swap_radii(coeff))
+            numpy.testing.assert_allclose(
+                u, u_actual, rtol=self.rtol, atol=self.atol, err_msg=str(coeff)
+            )
+
+            # test at and inside contact
+            r_contact = coeff["a_1"] + coeff["a_2"]
+            u = c._energy(r=[0.5 * r_contact, r_contact], **coeff)
+            numpy.testing.assert_array_equal(u, [numpy.inf, numpy.inf])
+
+        # test invalid parameters
+        with self.assertRaises(ValueError):
+            c._energy(r=1.0, A=1.0, a_1=-1.0, a_2=1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._energy(r=1.0, A=1.0, a_1=1.0, a_2=-1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._energy(r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=-1.0)
+        with self.assertRaises(ValueError):
+            c._energy(r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=0.0)
+
+    def test_force(self):
+        """Test _force method"""
+        c = relentless.model.potential.Colloid(types=("1",))
+
+        for coeff, (r, _, du_dr, _, _, _, _) in self._references():
+            f_actual = -du_dr
+
+            # test array r
+            f = c._force(r=r, **coeff)
+            numpy.testing.assert_allclose(
+                f, f_actual, rtol=self.rtol, atol=self.atol, err_msg=str(coeff)
+            )
+
+            # test scalar r
+            f = c._force(r=r[-1], **coeff)
+            self.assertIsInstance(f, float)
+            self.assertAlmostEqual(f, f_actual[-1], delta=self.rtol * abs(f_actual[-1]))
+
+            # test swapping the radii
+            f = c._force(r=r, **self._swap_radii(coeff))
+            numpy.testing.assert_allclose(
+                f, f_actual, rtol=self.rtol, atol=self.atol, err_msg=str(coeff)
+            )
+
+            # test at and inside contact
+            r_contact = coeff["a_1"] + coeff["a_2"]
+            f = c._force(r=[0.5 * r_contact, r_contact], **coeff)
+            numpy.testing.assert_array_equal(f, [numpy.inf, numpy.inf])
+
+        # test invalid parameters
+        with self.assertRaises(ValueError):
+            c._force(r=1.0, A=1.0, a_1=-1.0, a_2=1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._force(r=1.0, A=1.0, a_1=1.0, a_2=-1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._force(r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=-1.0)
+        with self.assertRaises(ValueError):
+            c._force(r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=0.0)
+
+    def test_derivative(self):
+        """Test _derivative method"""
+        c = relentless.model.potential.Colloid(types=("1",))
+
+        for coeff, (r, _, _, du_dA, du_da_1, du_da_2, du_dsigma) in self._references():
+            d_actual = {"A": du_dA, "a_1": du_da_1, "a_2": du_da_2, "sigma": du_dsigma}
+            for param in d_actual:
+                err_msg = "{} {}".format(param, coeff)
+
+                # test radius that is zero cannot be differentiated
+                if coeff[param] == 0:
+                    self.assertTrue(numpy.all(numpy.isnan(d_actual[param])))
+                    with self.assertRaises(ValueError):
+                        c._derivative(param=param, r=r, **coeff)
+                    continue
+
+                # test array r
+                d = c._derivative(param=param, r=r, **coeff)
+                numpy.testing.assert_allclose(
+                    d, d_actual[param], rtol=self.rtol, atol=self.atol, err_msg=err_msg
+                )
+
+                # test scalar r
+                d = c._derivative(param=param, r=r[-1], **coeff)
+                self.assertIsInstance(d, float)
+                self.assertAlmostEqual(
+                    d, d_actual[param][-1], delta=self.rtol * abs(d_actual[param][-1])
+                )
+
+                # test swapping the radii, which also swaps their derivatives
+                swapped_param = {"a_1": "a_2", "a_2": "a_1"}.get(param, param)
+                d = c._derivative(param=swapped_param, r=r, **self._swap_radii(coeff))
+                numpy.testing.assert_allclose(
+                    d, d_actual[param], rtol=self.rtol, atol=self.atol, err_msg=err_msg
+                )
+
+                # test at and inside contact
+                r_contact = coeff["a_1"] + coeff["a_2"]
+                d = c._derivative(param=param, r=[0.5 * r_contact, r_contact], **coeff)
+                numpy.testing.assert_array_equal(d, [numpy.inf, numpy.inf])
+
+        # test invalid parameters
+        with self.assertRaises(ValueError):
+            c._derivative(param="A", r=1.0, A=1.0, a_1=-1.0, a_2=1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._derivative(param="A", r=1.0, A=1.0, a_1=1.0, a_2=-1.0, sigma=1.0)
+        with self.assertRaises(ValueError):
+            c._derivative(param="A", r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=-1.0)
+        with self.assertRaises(ValueError):
+            c._derivative(param="A", r=1.0, A=1.0, a_1=1.0, a_2=1.0, sigma=0.0)
+
+        # test invalid param for each interaction
+        for a_1, a_2 in ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0)):
+            with self.assertRaises(ValueError):
+                c._derivative(param="a", r=3.0, A=1.0, a_1=a_1, a_2=a_2, sigma=1.0)
+
+    def test_derivative_finite_difference(self):
+        """Test _force and _derivative are consistent with _energy"""
+        c = relentless.model.potential.Colloid(types=("1",))
+
+        for coeff, (r, _, _, _, _, _, _) in self._references():
+            # central difference in r
+            h = 1.0e-5
+            f_actual = -(c._energy(r + h, **coeff) - c._energy(r - h, **coeff)) / (
+                2 * h
+            )
+            numpy.testing.assert_allclose(
+                c._force(r, **coeff), f_actual, rtol=1e-5, atol=1e-6
+            )
+
+            # central difference in parameters, skipping radii that are zero
+            for param in ("A", "a_1", "a_2", "sigma"):
+                if coeff[param] == 0:
+                    continue
+                high = dict(coeff)
+                high[param] += h
+                low = dict(coeff)
+                low[param] -= h
+                d_actual = (c._energy(r, **high) - c._energy(r, **low)) / (2 * h)
+                numpy.testing.assert_allclose(
+                    c._derivative(param, r, **coeff),
+                    d_actual,
+                    rtol=1e-5,
+                    atol=1e-6,
+                    err_msg="{} {}".format(param, coeff),
+                )
+
+    def test_variables(self):
+        """Test energy, force, and derivative methods with variables"""
+        A = relentless.model.IndependentVariable(100.0)
+        a_1 = relentless.model.IndependentVariable(3.0)
+        a_2 = relentless.model.IndependentVariable(2.0)
+        sigma = relentless.model.IndependentVariable(1.5)
+        c = relentless.model.potential.Colloid(types=("1",))
+        c.coeff["1", "1"].update(A=A, a_1=a_1, a_2=a_2, sigma=sigma)
+
+        _, values = self.colloid_colloid[1]
+        r, u, du_dr, du_dA, du_da_1, du_da_2, du_dsigma = numpy.array(values).T
+        pair = ("1", "1")
+        numpy.testing.assert_allclose(c.energy(pair, r), u, rtol=self.rtol)
+        numpy.testing.assert_allclose(c.force(pair, r), -du_dr, rtol=self.rtol)
+        numpy.testing.assert_allclose(c.derivative(pair, A, r), du_dA, rtol=self.rtol)
+        numpy.testing.assert_allclose(
+            c.derivative(pair, a_1, r), du_da_1, rtol=self.rtol
+        )
+        numpy.testing.assert_allclose(
+            c.derivative(pair, a_2, r), du_da_2, rtol=self.rtol
+        )
+        numpy.testing.assert_allclose(
+            c.derivative(pair, sigma, r), du_dsigma, rtol=self.rtol
+        )
+
+        # truncate and shift at the last point
+        c.coeff[pair].update(rmax=r[-1], shift=True)
+        r = numpy.append(r, r[-1] + 1.0)
+        numpy.testing.assert_allclose(
+            c.energy(pair, r), numpy.append(u - u[-1], 0.0), rtol=self.rtol, atol=1e-12
+        )
+        numpy.testing.assert_allclose(
+            c.force(pair, r), numpy.append(-du_dr, 0.0), rtol=self.rtol
+        )
+        numpy.testing.assert_allclose(
+            c.derivative(pair, a_1, r),
+            numpy.append(du_da_1 - du_da_1[-1], 0.0),
+            rtol=self.rtol,
+            atol=1e-12,
+        )
+
+    def test_json(self):
+        c = relentless.model.potential.Colloid(types=("1",), name="colloid")
+        c.coeff["1", "1"].update(
+            A=100.0, a_1=3.0, a_2=2.0, sigma=relentless.model.IndependentVariable(1.5)
+        )
+        data = c.to_json()
+
+        c2 = relentless.model.potential.Colloid.from_json(data)
+        self.assertEqual(c2.coeff["1", "1"]["A"], 100.0)
+        self.assertEqual(c2.coeff["1", "1"]["a_1"], 3.0)
+        self.assertEqual(c2.coeff["1", "1"]["a_2"], 2.0)
+        self.assertEqual(c2.coeff["1", "1"]["sigma"], 1.5)
+
+
 class test_Depletion(unittest.TestCase):
     """Unit tests for relentless.model.potential.Depletion"""
 
