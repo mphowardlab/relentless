@@ -488,6 +488,354 @@ class PairPotential(potential.Potential):
             raise ValueError("Pair distance must be non-negative")
 
 
+class Colloid(PairPotential):
+    r"""Colloid pair potential.
+
+    The effective potential obtained by integrating the Lennard-Jones
+    potential between two points, a point and a sphere, or between two
+    spheres. The functional form depends on the radii :math:`a_1` and
+    :math:`a_2` of the two particles, where a radius of zero means that the
+    particle is a point ("solvent") and a positive radius means that the
+    particle is a sphere ("colloid").
+
+    If both radii are zero, the *solvent--solvent* interaction is the
+    Lennard-Jones potential:
+
+    .. math::
+
+        u(r) = \frac{A}{36} \left[\left(\frac{\sigma}{r}\right)^{12}
+                - \left(\frac{\sigma}{r}\right)^6 \right]
+
+    If only one radius is zero, the *colloid--solvent* interaction for a sphere
+    of radius :math:`a` (the nonzero radius) is:
+
+    .. math::
+
+        u(r) = \frac{2 a^3 \sigma^3 A}{9(a^2-r^2)^3} \left[
+            1 - \frac{(5 a^6 + 45 a^4 r^2 + 63 a^2 r^4 + 15 r^6) \sigma^6}
+            {15 (a^2-r^2)^6}
+            \right]
+
+    If both radii are nonzero, the *colloid--colloid* interaction is
+    :math:`u(r) = u_{\rm A}(r) + u_{\rm R}(r)` with attractive contribution
+
+    .. math::
+
+        u_{\rm A}(r) = -\frac{A}{6} \left[
+            \frac{2 a_1 a_2}{r^2-(a_1+a_2)^2}
+            + \frac{2 a_1 a_2}{r^2-(a_1-a_2)^2}
+            + \ln\left(\frac{r^2-(a_1+a_2)^2}{r^2-(a_1-a_2)^2}\right)
+            \right]
+
+    and repulsive contribution
+
+    .. math::
+
+        u_{\rm R}(r) = \frac{A \sigma^6}{37800 r} \left[
+            \frac{r^2-7r(a_1+a_2)+6(a_1^2+7a_1a_2+a_2^2)}{(r-a_1-a_2)^7}
+            + \frac{r^2+7r(a_1+a_2)+6(a_1^2+7a_1a_2+a_2^2)}{(r+a_1+a_2)^7}
+            \right. \\ \left.
+            - \frac{r^2+7r(a_1-a_2)+6(a_1^2-7a_1a_2+a_2^2)}{(r+a_1-a_2)^7}
+            - \frac{r^2-7r(a_1-a_2)+6(a_1^2-7a_1a_2+a_2^2)}{(r-a_1+a_2)^7}
+            \right]
+
+    In all cases, :math:`r` is the distance between the centers of the two
+    particles. The Hamaker constant :math:`A` is related to the Lennard-Jones
+    parameters and the number density :math:`\rho` of Lennard-Jones particles
+    in the spheres: :math:`A = 144 \varepsilon` for the solvent--solvent
+    interaction, :math:`A = 24 \pi \varepsilon \rho \sigma^3` for the
+    colloid--solvent interaction, and
+    :math:`A = 4 \pi^2 \varepsilon \rho_1 \rho_2 \sigma^6` for the
+    colloid--colloid interaction. The attractive part of the colloid--colloid
+    potential was originally derived by Hamaker, and the full potential by
+    `Everaers and Ejtehadi`_. A discussion of the application of these
+    potentials to colloidal suspensions can be found in `Grest et al.`_ The
+    parameters for each :math:`(i,j)` pair are:
+
+    +-------------+-----------------------------------------------+-----------+
+    | Parameter   | Description                                   | Initial   |
+    +=============+===============================================+===========+
+    | ``A``       | Hamaker constant :math:`A`.                   |           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``a_1``     | Radius :math:`a_1` of the first particle.     |           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``a_2``     | Radius :math:`a_2` of the second particle.    |           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``sigma``   | Lennard-Jones particle size :math:`\sigma`.   |           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``rmin``    | Minimum distance cutoff :math:`r_{\rm min}`.  | ``False`` |
+    |             | Force is zero and energy is constant for      |           |
+    |             | :math:`r < r_{\rm min}`. Ignored if ``False``.|           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``rmax``    | Maximum distance cutoff :math:`r_{\rm max}`.  | ``False`` |
+    |             | Force is zero and energy is constant for      |           |
+    |             | :math:`r > r_{\rm max}`. Ignored if ``False``.|           |
+    +-------------+-----------------------------------------------+-----------+
+    | ``shift``   | If ``True``, shift potential to zero          | ``False`` |
+    |             | at ``rmax``.                                  |           |
+    +-------------+-----------------------------------------------+-----------+
+
+    The potential diverges as :math:`r \to a_1 + a_2`, so the energy, force,
+    and parameter derivatives are infinite for :math:`r \le a_1 + a_2`.
+
+    The parameter derivative with respect to a radius that is zero is not
+    defined because the potential switches functional form there, so a
+    radius that is zero cannot be a variable that is differentiated.
+
+    Parameters
+    ----------
+    types : tuple[str]
+        Types.
+    name : str
+        Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
+        unique integer ID of the potential.
+
+    Attributes
+    ----------
+    coeff : :class:`PairParameters`
+        Parameters of the potential for each pair.
+
+    Examples
+    --------
+    Explicit solvent model of `Grest et al.`_ for a solvent ``S`` and a colloid
+    ``C`` of radius 5::
+
+        >>> u = relentless.potential.pair.Colloid(('S','C'))
+        >>> u.coeff['S','S'].update({
+            'A': 144.0, 'a_1': 0.0, 'a_2': 0.0, 'sigma': 1.0, 'rmax': 3.0})
+        >>> u.coeff['S','C'].update({
+            'A': 100.0, 'a_1': 0.0, 'a_2': 5.0, 'sigma': 1.0, 'rmax': 9.0})
+        >>> u.coeff['C','C'].update({
+            'A': 39.478, 'a_1': 5.0, 'a_2': 5.0, 'sigma': 1.0, 'rmax': 15.0})
+
+    .. _Everaers and Ejtehadi: https://doi.org/10.1103/PhysRevE.67.041710
+    .. _Grest et al.: https://doi.org/10.1063/1.3578181
+
+    """
+
+    def __init__(self, types, name=None):
+        super().__init__(types=types, params=("A", "a_1", "a_2", "sigma"), name=name)
+
+    def _energy(self, r, A, a_1, a_2, sigma, **params):
+        self._validate_params(a_1, a_2, sigma)
+        r, u, s = self._zeros(r)
+
+        flags = self._is_outside_contact(r, a_1, a_2)
+        u[flags] = self._evaluate(r[flags], A, a_1, a_2, sigma)
+        u[~flags] = numpy.inf
+
+        if s:
+            u = u.item()
+        return u
+
+    def _force(self, r, A, a_1, a_2, sigma, **params):
+        self._validate_params(a_1, a_2, sigma)
+        r, f, s = self._zeros(r)
+
+        flags = self._is_outside_contact(r, a_1, a_2)
+        f[flags] = -self._evaluate(r[flags], A, a_1, a_2, sigma, wrt="r")
+        f[~flags] = numpy.inf
+
+        if s:
+            f = f.item()
+        return f
+
+    def _derivative(self, param, r, A, a_1, a_2, sigma, **params):
+        self._validate_params(a_1, a_2, sigma)
+        if param not in ("A", "a_1", "a_2", "sigma"):
+            raise ValueError("The colloid parameters are A, a_1, a_2, and sigma.")
+        if (param == "a_1" and a_1 == 0) or (param == "a_2" and a_2 == 0):
+            raise ValueError("Cannot differentiate with respect to a zero radius.")
+        r, d, s = self._zeros(r)
+
+        flags = self._is_outside_contact(r, a_1, a_2)
+        d[flags] = self._evaluate(r[flags], A, a_1, a_2, sigma, wrt=param)
+        d[~flags] = numpy.inf
+
+        if s:
+            d = d.item()
+        return d
+
+    @staticmethod
+    def _validate_params(a_1, a_2, sigma):
+        """Validate the radii are non-negative and ``sigma`` is positive."""
+        if a_1 < 0 or a_2 < 0:
+            raise ValueError("a_1 and a_2 must be non-negative")
+        if sigma <= 0:
+            raise ValueError("sigma must be positive")
+
+    @staticmethod
+    def _is_outside_contact(r, a_1, a_2):
+        """Flag distances that are larger than contact, where the potential diverges."""
+        r_contact = a_1 + a_2
+        return numpy.logical_and(r > r_contact, ~numpy.isclose(r, r_contact))
+
+    def _evaluate(self, r, A, a_1, a_2, sigma, wrt=None):
+        """Evaluate the energy or one of its derivatives outside contact.
+
+        The interaction is selected based on which of the radii are zero.
+
+        Parameters
+        ----------
+        r : numpy.ndarray
+            The pair distances, which must all be larger than contact.
+        A : float
+            Hamaker constant.
+        a_1 : float
+            Radius of the first particle.
+        a_2 : float
+            Radius of the second particle.
+        sigma : float
+            Lennard-Jones particle size.
+        wrt : str or None
+            If ``None``, evaluate the energy. Otherwise, evaluate the derivative
+            of the energy with respect to ``"r"`` or the named parameter.
+
+        Returns
+        -------
+        numpy.ndarray
+            The energy or its derivative evaluated at ``r``.
+
+        """
+        # energy is linear in A, so the derivative is the energy per unit A
+        if wrt == "A":
+            return self._evaluate(r, 1.0, a_1, a_2, sigma)
+
+        if a_1 == 0 and a_2 == 0:
+            return self._solvent_solvent(r, A, sigma, wrt)
+        elif a_1 > 0 and a_2 > 0:
+            return self._colloid_colloid(r, A, a_1, a_2, sigma, wrt)
+        else:
+            # the colloid has the nonzero radius, which is also the only
+            # radius that can be differentiated
+            a = max(a_1, a_2)
+            if wrt in ("a_1", "a_2"):
+                wrt = "a"
+            return self._colloid_solvent(r, A, a, sigma, wrt)
+
+    @staticmethod
+    def _solvent_solvent(r, A, sigma, wrt):
+        """Solvent--solvent energy or its derivative with respect to ``wrt``."""
+        x = (sigma / r) ** 6
+
+        if wrt is None:
+            return (A / 36) * (x**2 - x)
+        elif wrt == "r":
+            return -(A / (6 * r)) * (2 * x**2 - x)
+        elif wrt == "sigma":
+            return (A / (6 * sigma)) * (2 * x**2 - x)
+
+    @staticmethod
+    def _colloid_solvent(r, A, a, sigma, wrt):
+        """Colloid--solvent energy or its derivative with respect to ``wrt``."""
+        # d < 0 outside contact, so odd powers of it carry a sign
+        d = a**2 - r**2
+        x = sigma**6 / d**6
+
+        if wrt is None:
+            p = 5 * a**6 + 45 * a**4 * r**2 + 63 * a**2 * r**4 + 15 * r**6
+            return (2 * A * a**3 * sigma**3 / (9 * d**3)) * (1 - x * p / 15)
+        elif wrt == "r":
+            p = (a**2 + r**2) * (5 * a**4 + 22 * a**2 * r**2 + 5 * r**4)
+            return (4 * A * a**3 * sigma**3 * r / (3 * d**4)) * (1 - 2 * x * p / 5)
+        elif wrt == "a":
+            p = (5 * a**4 + 10 * a**2 * r**2 + r**4) * (
+                a**4 + 10 * a**2 * r**2 + 5 * r**4
+            )
+            return -(2 * A * a**2 * sigma**3 / (3 * d**4)) * ((a**2 + r**2) - x * p / 5)
+        elif wrt == "sigma":
+            p = 5 * a**6 + 45 * a**4 * r**2 + 63 * a**2 * r**4 + 15 * r**6
+            return (2 * A * a**3 * sigma**2 / (3 * d**3)) * (1 - x * p / 5)
+
+    @staticmethod
+    def _colloid_colloid(r, A, a_1, a_2, sigma, wrt):
+        """Colloid--colloid energy or its derivative with respect to ``wrt``.
+
+        The attraction and repulsion are evaluated separately and added.
+        """
+        # attraction depends on r only through these two factors
+        x = r**2 - (a_1 + a_2) ** 2
+        y = r**2 - (a_1 - a_2) ** 2
+
+        # repulsion is a prefactor times a sum of fractions, whose denominators
+        # are powers of the sum or difference of the radii plus or minus r...
+        prefactor = A * sigma**6 / (37800 * r)
+        sum_plus = a_1 + a_2 + r
+        sum_minus = a_1 + a_2 - r
+        diff_plus = a_1 - a_2 + r
+        diff_minus = -a_1 + a_2 + r
+
+        # ...and whose numerators are these polynomials, named for the
+        # denominator they are paired with in the energy
+        n_sum_plus = 6 * (a_1**2 + 7 * a_1 * a_2 + a_2**2) + 7 * r * (a_1 + a_2) + r**2
+        n_sum_minus = 6 * (a_1**2 + 7 * a_1 * a_2 + a_2**2) - 7 * r * (a_1 + a_2) + r**2
+        n_diff_plus = 6 * (a_1**2 - 7 * a_1 * a_2 + a_2**2) + 7 * r * (a_1 - a_2) + r**2
+        n_diff_minus = (
+            6 * (a_1**2 - 7 * a_1 * a_2 + a_2**2) - 7 * r * (a_1 - a_2) + r**2
+        )
+
+        # sum of fractions in the energy, which is also needed for r and sigma
+        energy_sum = (
+            -n_diff_plus / diff_plus**7
+            - n_sum_minus / sum_minus**7
+            + n_sum_plus / sum_plus**7
+            - n_diff_minus / diff_minus**7
+        )
+
+        if wrt is None:
+            attract = -(A / 6) * (
+                2 * a_1 * a_2 / y + 2 * a_1 * a_2 / x + numpy.log(x / y)
+            )
+            repulse = prefactor * energy_sum
+        elif wrt == "r":
+            attract = 32 * A * a_1**3 * a_2**3 * r / (3 * x**2 * y**2)
+            repulse = prefactor * (
+                7 * n_diff_plus / diff_plus**8
+                - 7 * n_sum_minus / sum_minus**8
+                - 7 * n_sum_plus / sum_plus**8
+                + 7 * n_diff_minus / diff_minus**8
+                + (-7 * a_1 + 7 * a_2 - 2 * r) / diff_plus**7
+                + (-7 * a_1 + 7 * a_2 + 2 * r) / (-diff_minus) ** 7
+                + (7 * (a_1 + a_2) + 2 * r) / sum_plus**7
+                + (7 * a_1 + 7 * a_2 - 2 * r) / sum_minus**7
+                - energy_sum / r
+            )
+        elif wrt == "a_1":
+            attract = -(
+                16 * A * a_1**2 * a_2**3 * (a_1**2 - a_2**2 + r**2)
+            ) / (3 * x**2 * y**2)
+            repulse = prefactor * (
+                7 * n_diff_plus / diff_plus**8
+                + 7 * n_sum_minus / sum_minus**8
+                - 7 * n_sum_plus / sum_plus**8
+                - 7 * n_diff_minus / diff_minus**8
+                + (-12 * a_1 + 42 * a_2 - 7 * r) / diff_plus**7
+                + (12 * a_1 + 42 * a_2 + 7 * r) / sum_plus**7
+                + (7 * (r - 6 * a_2) - 12 * a_1) / sum_minus**7
+                + (12 * a_1 - 7 * (6 * a_2 + r)) / (-diff_minus) ** 7
+            )
+        elif wrt == "a_2":
+            attract = (
+                16 * A * a_1**3 * a_2**2 * (a_1**2 - a_2**2 - r**2)
+            ) / (3 * x**2 * y**2)
+            repulse = prefactor * (
+                -7 * n_diff_plus / diff_plus**8
+                + 7 * n_sum_minus / sum_minus**8
+                - 7 * n_sum_plus / sum_plus**8
+                + 7 * n_diff_minus / diff_minus**8
+                + (-42 * a_1 - 12 * a_2 + 7 * r) / sum_minus**7
+                + (42 * a_1 - 12 * a_2 + 7 * r) / diff_plus**7
+                + (-42 * a_1 + 12 * a_2 + 7 * r) / (-diff_minus) ** 7
+                + (42 * a_1 + 12 * a_2 + 7 * r) / sum_plus**7
+            )
+        elif wrt == "sigma":
+            # only the prefactor of the repulsion depends on sigma
+            attract = 0.0
+            repulse = (6 / sigma) * prefactor * energy_sum
+
+        return attract + repulse
+
+
 class Depletion(PairPotential):
     r"""Depletion pair potential.
 
