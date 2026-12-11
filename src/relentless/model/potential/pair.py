@@ -491,14 +491,14 @@ class PairPotential(potential.Potential):
 class Colloid(PairPotential):
     r"""Colloid pair potential.
 
-    The effective Lennard-Jones potential obtained by integrating the
-    Lennard-Jones potential between a point and a sphere or between two
+    The effective potential obtained by integrating the Lennard-Jones
+    potential between two points, a point and a sphere, or between two
     spheres. The functional form depends on the radii :math:`a_1` and
     :math:`a_2` of the two particles, where a radius of zero means that the
     particle is a point ("solvent") and a positive radius means that the
     particle is a sphere ("colloid").
 
-    If both radii are zero, the *solvent--solvent* interaction is the standard
+    If both radii are zero, the *solvent--solvent* interaction is the
     Lennard-Jones potential:
 
     .. math::
@@ -604,7 +604,7 @@ class Colloid(PairPotential):
         >>> u.coeff['S','S'].update({
             'A': 144.0, 'a_1': 0.0, 'a_2': 0.0, 'sigma': 1.0, 'rmax': 3.0})
         >>> u.coeff['S','C'].update({
-            'A': 144.0, 'a_1': 0.0, 'a_2': 5.0, 'sigma': 1.0, 'rmax': 9.0})
+            'A': 100.0, 'a_1': 0.0, 'a_2': 5.0, 'sigma': 1.0, 'rmax': 9.0})
         >>> u.coeff['C','C'].update({
             'A': 39.478, 'a_1': 5.0, 'a_2': 5.0, 'sigma': 1.0, 'rmax': 15.0})
 
