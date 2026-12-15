@@ -11,6 +11,7 @@ Pair potentials
 .. autosummary::
     :toctree: generated/
 
+    Colloid
     Depletion
     LennardJones
     PairSpline
@@ -86,6 +87,7 @@ from .dihedral import (
     RyckaertBellemansDihedral,
 )
 from .pair import (
+    Colloid,
     Depletion,
     LennardJones,
     PairParameters,
