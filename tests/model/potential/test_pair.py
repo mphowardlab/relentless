@@ -875,12 +875,20 @@ class test_Yukawa(unittest.TestCase):
 
 
 class test_Colloid(unittest.TestCase):
-    """Unit tests for relentless.model.potential.Colloid"""
+    """Unit tests for relentless.model.potential.Colloid
+
+    The reference values were evaluated in Mathematica.
+
+    """
 
     # parameters for each interaction, which is selected by the zero radii
     solvent_solvent = dict(A=100.0, a_1=0.0, a_2=0.0, sigma=1.5)
     colloid_solvent = dict(A=100.0, a_1=2.0, a_2=0.0, sigma=1.5)
     colloid_colloid = dict(A=100.0, a_1=3.0, a_2=2.0, sigma=1.5)
+
+    # same interactions with the radii flipped, which should not change them
+    solvent_colloid = dict(A=100.0, a_1=0.0, a_2=2.0, sigma=1.5)
+    colloid_colloid_flipped = dict(A=100.0, a_1=2.0, a_2=3.0, sigma=1.5)
 
     def test_init(self):
         """Test creation from data"""
@@ -925,8 +933,8 @@ class test_Colloid(unittest.TestCase):
         u = c._energy(r=r_input, **self.colloid_solvent)
         numpy.testing.assert_allclose(u, u_actual)
 
-        # test colloid as second particle
-        u = c._energy(r=r_input, A=100.0, a_1=0.0, a_2=2.0, sigma=1.5)
+        # test flipped radii
+        u = c._energy(r=r_input, **self.solvent_colloid)
         numpy.testing.assert_allclose(u, u_actual)
 
         # colloid-colloid
@@ -940,6 +948,10 @@ class test_Colloid(unittest.TestCase):
         r_input = numpy.array([5, 6, 10])
         u_actual = numpy.array([numpy.inf, -3.8217296, -0.059669886])
         u = c._energy(r=r_input, **self.colloid_colloid)
+        numpy.testing.assert_allclose(u, u_actual)
+
+        # test flipped radii
+        u = c._energy(r=r_input, **self.colloid_colloid_flipped)
         numpy.testing.assert_allclose(u, u_actual)
 
         # test negative radius
@@ -984,8 +996,8 @@ class test_Colloid(unittest.TestCase):
         f = c._force(r=r_input, **self.colloid_solvent)
         numpy.testing.assert_allclose(f, f_actual)
 
-        # test colloid as second particle
-        f = c._force(r=r_input, A=100.0, a_1=0.0, a_2=2.0, sigma=1.5)
+        # test flipped radii
+        f = c._force(r=r_input, **self.solvent_colloid)
         numpy.testing.assert_allclose(f, f_actual)
 
         # colloid-colloid
@@ -999,6 +1011,10 @@ class test_Colloid(unittest.TestCase):
         r_input = numpy.array([5, 6, 10])
         f_actual = numpy.array([numpy.inf, -3.5958738, -0.041786347])
         f = c._force(r=r_input, **self.colloid_colloid)
+        numpy.testing.assert_allclose(f, f_actual)
+
+        # test flipped radii
+        f = c._force(r=r_input, **self.colloid_colloid_flipped)
         numpy.testing.assert_allclose(f, f_actual)
 
         # test negative radius
@@ -1050,8 +1066,8 @@ class test_Colloid(unittest.TestCase):
             d = c._derivative(param=param, r=r_array, **self.colloid_solvent)
             numpy.testing.assert_allclose(d, d_array)
 
-        # test colloid as second particle
-        d = c._derivative(param="a_2", r=r_array, A=100.0, a_1=0.0, a_2=2.0, sigma=1.5)
+        # test flipped radii, the colloid radius is now a_2
+        d = c._derivative(param="a_2", r=r_array, **self.solvent_colloid)
         numpy.testing.assert_allclose(d, d_actual["a_1"][1])
 
         # test radius that is zero cannot be differentiated
@@ -1072,6 +1088,12 @@ class test_Colloid(unittest.TestCase):
             self.assertAlmostEqual(d, d_scalar)
             d = c._derivative(param=param, r=r_array, **self.colloid_colloid)
             numpy.testing.assert_allclose(d, d_array)
+
+        # test flipped radii, a_1 and a_2 flip derivatives
+        d = c._derivative(param="a_1", r=r_array, **self.colloid_colloid_flipped)
+        numpy.testing.assert_allclose(d, d_actual["a_2"][1])
+        d = c._derivative(param="a_2", r=r_array, **self.colloid_colloid_flipped)
+        numpy.testing.assert_allclose(d, d_actual["a_1"][1])
 
         # test negative radius
         with self.assertRaises(ValueError):
