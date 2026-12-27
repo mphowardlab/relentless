@@ -100,7 +100,7 @@ class HarmonicAngle(AnglePotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -191,7 +191,7 @@ class HarmonicCosineAngle(AnglePotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -280,7 +280,7 @@ class CosineAngle(AnglePotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -355,7 +355,7 @@ class AngleSpline(potential.BondedSpline, AnglePotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     num_knots : int
         Number of knots.

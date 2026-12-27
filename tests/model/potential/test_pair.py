@@ -477,6 +477,12 @@ class test_LennardJones(unittest.TestCase):
         self.assertCountEqual(lj.coeff.types, coeff.types)
         self.assertCountEqual(lj.coeff.params, coeff.params)
 
+    def test_single_type(self):
+        """A single type name generates just its self pair."""
+        lj = relentless.model.potential.LennardJones("Si")
+        self.assertEqual(lj.coeff.types, ("Si",))
+        self.assertEqual(list(lj.coeff), [("Si", "Si")])
+
     def test_energy(self):
         """Test _energy method"""
         lj = relentless.model.potential.LennardJones(types=("1",))

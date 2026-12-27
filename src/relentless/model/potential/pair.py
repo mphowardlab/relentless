@@ -23,8 +23,8 @@ class PairParameters(potential.Parameters):
 
     Parameters
     ----------
-    types : tuple[str]
-        Types.
+    types : str or tuple[str]
+        A single type name or a tuple of type names.
     params : tuple[str]
         Required parameters.
 
@@ -78,7 +78,7 @@ class PairParameters(potential.Parameters):
         super().__init__(types, params)
         # override data container of parent to use pair matrix
         self._data = collections.PairMatrix(
-            keys=types, default=collections.FixedKeyDict(keys=self.params)
+            keys=self.types, default=collections.FixedKeyDict(keys=self.params)
         )
 
 
@@ -159,7 +159,7 @@ class PairPotential(potential.Potential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     params : tuple[str]
         Required parameters.
@@ -584,7 +584,7 @@ class Colloid(PairPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -883,7 +883,7 @@ class Depletion(PairPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -1095,7 +1095,7 @@ class LennardJones(PairPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -1110,7 +1110,7 @@ class LennardJones(PairPotential):
     --------
     Standard Lennard-Jones parameters::
 
-        >>> u = relentless.potential.pair.LennardJones(('A',))
+        >>> u = relentless.model.potential.LennardJones("A")
         >>> u.coeff['A','A'].update({'epsilon': 1.0, 'sigma': 1.0, 'rmax': 3.0})
         >>> u.energy(('A','A'), 1.0)
         0.0
@@ -1182,7 +1182,7 @@ class PairSpline(PairPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     num_knots : int
         Number of knots.
@@ -1499,7 +1499,7 @@ class Yukawa(PairPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the

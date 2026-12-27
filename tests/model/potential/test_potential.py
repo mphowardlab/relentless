@@ -46,6 +46,15 @@ class test_Parameters(unittest.TestCase):
         with self.assertRaises(TypeError):
             m = relentless.model.potential.Parameters(types=("A", "B"), params=("1", 2))
 
+    def test_single_type(self):
+        """Treat a string as one type, even when it has multiple characters."""
+        m = relentless.model.potential.Parameters(types="Si", params=("mass",))
+        self.assertEqual(m.types, ("Si",))
+        self.assertEqual(list(m), ["Si"])
+
+        with self.assertRaises(ValueError):
+            relentless.model.potential.Parameters(types="", params=("mass",))
+
     def test_param_types(self):
         """Test various get and set methods on parameter types"""
         m = relentless.model.potential.Parameters(
