@@ -16,8 +16,8 @@ class Parameters:
 
     Parameters
     ----------
-    types : tuple[str]
-        Types.
+    types : str or tuple[str]
+        A single type name or a tuple of type names.
     params : tuple[str]
         Required parameters.
 
@@ -33,6 +33,8 @@ class Parameters:
     def __init__(self, types, params):
         if len(types) == 0:
             raise ValueError("Cannot initialize with empty types")
+        if isinstance(types, str):
+            types = (types,)
         if not all(isinstance(t, str) for t in types):
             raise TypeError("All types must be strings")
         self.types = tuple(types)
@@ -517,7 +519,7 @@ class BondedSpline(BondedPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     num_knots : int
         Number of knots.

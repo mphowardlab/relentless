@@ -124,7 +124,7 @@ class OPLSDihedral(DihedralPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -245,7 +245,7 @@ class RyckaertBellemansDihedral(DihedralPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -370,7 +370,7 @@ class DihedralSpline(potential.BondedSpline, DihedralPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     num_knots : int
         Number of knots.

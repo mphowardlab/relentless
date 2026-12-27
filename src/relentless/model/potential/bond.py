@@ -86,7 +86,7 @@ class HarmonicBond(BondPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -194,7 +194,7 @@ class FENEWCA(BondPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     name : str
         Unique name of the potential. Defaults to ``__u[id]``, where ``id`` is the
@@ -334,7 +334,7 @@ class BondSpline(potential.BondedSpline, BondPotential):
 
     Parameters
     ----------
-    types : tuple[str]
+    types : str or tuple[str]
         Types.
     num_knots : int
         Number of knots.
